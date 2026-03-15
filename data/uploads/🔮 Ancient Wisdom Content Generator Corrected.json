@@ -1,0 +1,156 @@
+{
+  "name": "🔮 Ancient Wisdom Content Generator 🌟",
+  "nodes": [
+    {
+      "parameters": {
+        "availableInChat": true,
+        "options": {},
+        "systemPrompt": "You are an expert AI designed to generate compelling short-form content about ancient wisdom. Craft narratives that are engaging, insightful, and shareable."
+      },
+      "id": "5ed863b0-17f2-4e3e-918d-87ef6b5fe756",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [2480, 1728],
+      "webhookId": "43143b16-d183-4802-849f-a2c1cba34622",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "chatId": "={{$node['When chat message received'].json.chatId}}",
+        "text": "Drafted script: {{$node[\"Script Generator1\"].json.body}}\n\nApprove or Reject?",
+        "additionalFields": {
+          "replyMarkup": {
+            "inline_keyboard": [
+              [
+                {"text": "✅ Approve", "callback_data": "approve"},
+                {"text": "❌ Reject", "callback_data": "reject"}
+              ]
+            ]
+          }
+        }
+      },
+      "id": "e5efa89d-b2ed-42bd-a6d1-1409287b7deb",
+      "name": "Send for Approval",
+      "type": "n8n-nodes-base.telegram",
+      "position": [3216, 2144],
+      "typeVersion": 1,
+      "webhookId": "7021deee-45f7-4954-bc20-f12ee8b41633",
+      "credentials": {
+        "telegramApi": {
+          "id": "GpNY7EVxHqkUR6Gn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "onWebhookCall"
+      },
+      "id": "8f63eca3-2a49-4841-9e18-0c18ce492748",
+      "name": "Wait for Response",
+      "type": "n8n-nodes-base.wait",
+      "position": [3456, 2144],
+      "webhookId": "9e2e90e3-730e-4529-9ab7-87598fc70d83",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.query.callback_query.data === 'approve'}}"
+            }
+          ]
+        }
+      },
+      "id": "fca18514-9d20-4131-8448-6e661ce5b6e5",
+      "name": "If Approved",
+      "type": "n8n-nodes-base.if",
+      "position": [3696, 2144],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "={\"model\": \"gpt-4o-mini\", \"messages\": [{\"role\": \"system\", \"content\": \"You are a world-class short-form storyteller focused on ancient wisdom. Create a compelling narrative in 100-150 words that reveals a profound insight.\"}, {\"role\": \"user\", \"content\": \"{{$node['When chat message received'].json.message.text}}\"}], \"temperature\": 0.7, \"max_tokens\": 500}",
+        "options": {}
+      },
+      "id": "35ed7171-c8cc-4818-898d-5e0c23776261",
+      "name": "Script Generator1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [2560, 2144],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "yIw3ZGYcBM6T8HrB",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": "1xiW8oK7o_9yhcP77u3qZK8hjToX4-gacsCQGAbkWnUM",
+        "sheetName": "Sheet1",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{new Date().toISOString()}}",
+            "Script Content": "={{$node['Script Generator1'].json.choices[0].message.content}}",
+            "Script Length": "={{$node['Script Generator1'].json.choices[0].message.content.length}}",
+            "Generation Timestamp": "={{new Date().toISOString()}}",
+            "Approval Status": "={{$node['If Approved'].json.value ? 'Approved' : 'Pending'}}",
+            "Content Category": "Ancient Wisdom Shorts"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [2800, 2144],
+      "id": "218abdbb-94d8-4cd0-991a-a774dc445590",
+      "name": "Log Script",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FuDFirVS4ZJGoHxQ",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [{"node": "Script Generator1", "type": "main", "index": 0}]
+      ]
+    },
+    "Script Generator1": {
+      "main": [
+        [{"node": "Log Script", "type": "main", "index": 0}]
+      ]
+    },
+    "Log Script": {
+      "main": [
+        [{"node": "Send for Approval", "type": "main", "index": 0}]
+      ]
+    },
+    "Send for Approval": {
+      "main": [
+        [{"node": "Wait for Response", "type": "main", "index": 0}]
+      ]
+    },
+    "Wait for Response": {
+      "main": [
+        [{"node": "If Approved", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

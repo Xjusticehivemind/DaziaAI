@@ -1,0 +1,834 @@
+{
+  "name": "🔮 Ancient Wisdom Content Generator 🌟",
+  "nodes": [
+    {
+      "parameters": {
+        "availableInChat": true,
+        "options": {}
+      },
+      "id": "5ed863b0-17f2-4e3e-918d-87ef6b5fe756",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        2480,
+        1728
+      ],
+      "webhookId": "43143b16-d183-4802-849f-a2c1cba34622",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "chatId": "{{your_telegram_chat_id}}",
+        "text": "Drafted script: {{$node[\"Script Generator\"].json.body}}\n\nApprove or Reject?",
+        "additionalFields": {}
+      },
+      "id": "e5efa89d-b2ed-42bd-a6d1-1409287b7deb",
+      "name": "Send for Approval",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        3216,
+        2144
+      ],
+      "typeVersion": 1,
+      "webhookId": "7021deee-45f7-4954-bc20-f12ee8b41633",
+      "credentials": {
+        "telegramApi": {
+          "id": "GpNY7EVxHqkUR6Gn",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "onWebhookCall"
+      },
+      "id": "8f63eca3-2a49-4841-9e18-0c18ce492748",
+      "name": "Wait for Response",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        3456,
+        2144
+      ],
+      "webhookId": "9e2e90e3-730e-4529-9ab7-87598fc70d83",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{!$json.query.reject}}"
+            }
+          ]
+        }
+      },
+      "id": "fca18514-9d20-4131-8448-6e661ce5b6e5",
+      "name": "If Approved",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        3696,
+        2144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "Workflow terminated due to rejection."
+      },
+      "id": "d3e81410-a5e8-4111-a3b1-b5b024c1037b",
+      "name": "Rejected",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3936,
+        2144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "={\n  \"model\": \"gpt-4o-mini\",\n  \"messages\": [\n    {\"role\": \"system\", \"content\": \"You are a world-class short-form storyteller... [your full system prompt here]\"},\n    {\"role\": \"user\", \"content\": \"{{$json.previous_node_output_or_input_here}}\"}\n  ],\n  \"temperature\": 0.7,\n  \"max_tokens\": 500\n}",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "35ed7171-c8cc-4818-898d-5e0c23776261",
+      "name": "Script Generator1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2560,
+        2144
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "yIw3ZGYcBM6T8HrB",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "817c7f87-ebe7-4f9f-896f-bf4be5319687",
+      "name": "Split Out1",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        3440,
+        2000
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "647197af-3ff7-4b49-bf72-107525e91f1c",
+      "name": "Request Image1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2960,
+        2416
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c2a75a30-35fa-4d2e-91e3-eebd2f487e33",
+      "name": "Get Image1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3424,
+        2416
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "30510410-000c-4924-9d64-7c9d71c2a2ff",
+      "name": "Request Video1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3648,
+        2416
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {},
+      "id": "891f38df-9e34-435e-ae80-54ccd9ca11dd",
+      "name": "Wait For Video1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        3040,
+        2688
+      ],
+      "webhookId": "17c55b1e-74df-4706-b87d-bcda1753e109",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ad1ce3ee-59a5-463c-beef-cbff6fac30ac",
+      "name": "Get Video1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3280,
+        2688
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "045ae6c2-f39f-4ae2-9afc-fcc48dc6a1e3",
+      "name": "Upload to Cloudinary1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2976,
+        1984
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {},
+      "id": "9c19d0ef-703f-4234-8d9f-2832365a11f5",
+      "name": "Merge1",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        2576,
+        2912
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "699174ff-7917-46f8-902a-62b6d8256c07",
+      "name": "Aggregate1",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        3504,
+        2688
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e9df34ba-7571-4773-9ffa-7b722b579920",
+      "name": "Create Editor JSON1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2832,
+        2912
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "32eed9fe-538a-48a9-ac37-34aeb66072ac",
+      "name": "Set JSON Variable1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        3072,
+        2912
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "78bef646-8305-4553-8bc7-ecc215280b3c",
+      "name": "Editor1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3296,
+        2912
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {},
+      "id": "6c437624-f9e6-4f4d-ab83-f10526136ca5",
+      "name": "Rendering1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        3520,
+        2912
+      ],
+      "webhookId": "7ec18a06-b0b8-44cb-abfb-a725440f84d9",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d8c8ce86-0536-4bac-9c5d-3da60816880c",
+      "name": "Get Final Video1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3728,
+        2912
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "93c32045-efc0-4429-b3ae-6dcb6e205c49",
+              "name": "message.content",
+              "value": "={{ $json.message.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "802bd368-5f41-4265-94c9-207e9b6cf68d",
+      "name": "Script Organizer1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2352,
+        2144
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {},
+      "id": "e60385b2-0bc5-463d-b8f7-2ce01d9e262b",
+      "name": "Wait For Image1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        3200,
+        2416
+      ],
+      "webhookId": "17c55b1e-74df-4706-b87d-bcda1753e109",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8846b150-3f2b-4fbb-a90a-ba055ba5919c",
+      "name": "Outliner1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3200,
+        2000
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "content": ""
+      },
+      "id": "97e3a594-4ec1-48f5-862e-0c0c3e523cb4",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        7552,
+        2672
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "llava:7b",
+          "mode": "list",
+          "cachedResultName": "llava:7b"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        2624,
+        2416
+      ],
+      "id": "fe6c1149-0d09-4e9c-961a-66dce9974c3d",
+      "name": "Image Genator",
+      "credentials": {
+        "ollamaApi": {
+          "id": "06Ahal3SrsFCCZLp",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "qwen:4b",
+          "mode": "list",
+          "cachedResultName": "qwen:4b"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are an expert storyteller crafting compelling ancient wisdom narratives for short-form content."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        1728
+      ],
+      "id": "8f2f2e03-7a34-484a-99ac-abd20baf788d",
+      "name": "Script Creator",
+      "credentials": {
+        "ollamaApi": {
+          "id": "06Ahal3SrsFCCZLp",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1xiW8oK7o_9yhcP77u3qZK8hjToX4-gacsCQGAbkWnUM",
+          "mode": "list",
+          "cachedResultName": "Ancient Mysticism",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xiW8oK7o_9yhcP77u3qZK8hjToX4-gacsCQGAbkWnUM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xiW8oK7o_9yhcP77u3qZK8hjToX4-gacsCQGAbkWnUM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Script Content",
+              "displayName": "Script Content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Script Length",
+              "displayName": "Script Length",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Generation Timestamp",
+              "displayName": "Generation Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approval Status",
+              "displayName": "Approval Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Content Category",
+              "displayName": "Content Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2800,
+        2144
+      ],
+      "id": "218abdbb-94d8-4cd0-991a-a774dc445590",
+      "name": "Log Script",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FuDFirVS4ZJGoHxQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3024,
+        1920
+      ],
+      "id": "d9a67ca8-2595-4d3d-bb6b-0a426ec205bf",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "TiEGcj0PfrFfYmdp",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Script Creator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send for Approval": {
+      "main": [
+        [
+          {
+            "node": "Wait for Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Response": {
+      "main": [
+        [
+          {
+            "node": "If Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Approved": {
+      "main": [
+        [
+          {
+            "node": "Outliner1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload to Cloudinary1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Generator1": {
+      "main": [
+        [
+          {
+            "node": "Log Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Image Genator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Image1": {
+      "main": [
+        [
+          {
+            "node": "Wait For Image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image1": {
+      "main": [
+        [
+          {
+            "node": "Request Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Video1": {
+      "main": [
+        [
+          {
+            "node": "Wait For Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For Video1": {
+      "main": [
+        [
+          {
+            "node": "Get Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Video1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to Cloudinary1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Create Editor JSON1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Editor JSON1": {
+      "main": [
+        [
+          {
+            "node": "Set JSON Variable1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set JSON Variable1": {
+      "main": [
+        [
+          {
+            "node": "Editor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Editor1": {
+      "main": [
+        [
+          {
+            "node": "Rendering1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rendering1": {
+      "main": [
+        [
+          {
+            "node": "Get Final Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Organizer1": {
+      "main": [
+        [
+          {
+            "node": "Script Generator1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For Image1": {
+      "main": [
+        [
+          {
+            "node": "Get Image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outliner1": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Genator": {
+      "main": [
+        [
+          {
+            "node": "Request Image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Creator": {
+      "main": [
+        [
+          {
+            "node": "Script Organizer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Script": {
+      "main": [
+        [
+          {
+            "node": "Send for Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "3857695c-adb5-4b34-92e2-a6d16c6f08ad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "655b1c5cc31186d09b38344cbce6130e639d00b84a9638719407110cc9286601"
+  },
+  "id": "6nHWF83Os8HcPaSF",
+  "tags": []
+}
