@@ -1,5 +1,5 @@
 import OpenAI, { toFile } from "openai";
-import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
+import { ElevenLabsClient } from "elevenlabs";
 import { config } from "./config.js";
 
 // ─── Whisper client (OpenAI) ────────────────────────────
@@ -60,18 +60,15 @@ export async function synthesize(text: string): Promise<Buffer> {
 
     const response = await elevenClient.textToSpeech.convert(config.elevenlabsVoiceId, {
         text: truncated,
-        modelId: "eleven_turbo_v2_5",
-        outputFormat: "mp3_44100_128",
+        model_id: "eleven_turbo_v2_5",
+        output_format: "mp3_44100_128",
     });
 
     // The response IS the ReadableStream — collect chunks into a Buffer
-    const reader = (response as ReadableStream<Uint8Array>).getReader();
     const chunks: Uint8Array[] = [];
-
-    while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (value) chunks.push(value);
+    
+    for await (const chunk of response as any) {
+        chunks.push(chunk);
     }
 
     return Buffer.concat(chunks);

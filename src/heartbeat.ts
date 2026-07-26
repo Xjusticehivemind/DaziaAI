@@ -97,9 +97,15 @@ async function sendProactiveMessage(
 
         const response = await runAgentLoop(contextPrompt);
 
-        // Send to Telegram
-        await bot.api.sendMessage(chatId, response, { parse_mode: "Markdown" });
-        console.log(`  ✅ [${label}] Sent to ${chatId}`);
+        // Send to Telegram with Markdown fallback
+        try {
+            await bot.api.sendMessage(chatId, response, { parse_mode: "Markdown" });
+            console.log(`  ✅ [${label}] Sent to ${chatId}`);
+        } catch (markdownErr) {
+            console.warn(`  ⚠️ [${label}] Markdown parse failed, retrying plain text...`);
+            await bot.api.sendMessage(chatId, response);
+            console.log(`  ✅ [${label}] Sent (plain text) to ${chatId}`);
+        }
     } catch (error) {
         console.error(`  ❌ [${label}] Failed:`, error);
     }

@@ -1,5 +1,5 @@
-import { chat, chatLocal, isOllamaAvailable } from "./llm.js";
-import type { ChatCompletionMessageParam, ChatCompletionMessageFunctionToolCall } from "openai/resources/chat/completions/completions.js";
+import { chat, chatLocal, cloudChat, isOllamaAvailable } from "./llm.js";
+import type { ChatCompletionMessageParam, ChatCompletionMessageToolCall } from "openai/resources/chat/completions/completions.js";
 import { getTool, getToolDefinitions } from "./tools/index.js";
 import { config } from "./config.js";
 import { getRecentMemories } from "./memory.js";
@@ -26,6 +26,9 @@ const COMPLEX_PATTERNS = [
 ];
 
 function shouldUseCloud(message: string): boolean {
+    // If cloud is explicitly disabled, never route to cloud
+    if (config.disableCloud) return false;
+
     // If Ollama isn't available, always use cloud
     if (!isOllamaAvailable()) return true;
 
@@ -57,11 +60,15 @@ export async function runAgentLoop(userMessage: string): Promise<string> {
     }
 
     // Start with the conversation history
-    const messages: ChatCompletionMessageParam[] = [...CONVERSATION_HISTORY];
+    // For local model, only send the last 6 messages to prevent CPU prompt evaluation timeouts
+    const historyLimit = useCloud ? CONVERSATION_HISTORY.length : 6;
+    const messages: ChatCompletionMessageParam[] = CONVERSATION_HISTORY.slice(-historyLimit);
     const tools = getToolDefinitions();
 
     // Fetch recent memories for context injection
-    const recentMemories = getRecentMemories(20);
+    // Use fewer memories for local model to avoid exceeding context window (4096 tokens)
+    const memoryLimit = useCloud ? 20 : 5;
+    const recentMemories = getRecentMemories(memoryLimit);
     let memoryContext: string | undefined;
 
     if (recentMemories.length > 0) {
@@ -90,17 +97,20 @@ export async function runAgentLoop(userMessage: string): Promise<string> {
         try {
             response = await chatFn({ messages, tools: activeTools, memoryContext });
         } catch (error) {
-            // If Ollama fails, fall back to cloud
-            if (!useCloud) {
-                const errMsg = error instanceof Error ? error.message : String(error);
-                console.warn(`  ⚠️ Ollama failed (${errMsg}), falling back to cloud`);
+            const errMsg = error instanceof Error ? error.message : String(error);
+            const attemptedLocal = !useCloud || config.model.startsWith("ollama/");
+            // If Ollama fails, fall back to cloud if permitted
+            if (attemptedLocal && !config.disableCloud) {
+                console.warn(`  ⚠️ Local inference failed (${errMsg}), falling back to cloud (${config.fallbackModel})`);
                 try {
-                    response = await chat({ messages, tools, memoryContext });
+                    // Use cloudChat directly to avoid re-routing back to local via chat()
+                    response = await cloudChat({ messages, tools, memoryContext });
                 } catch (cloudError) {
                     throw cloudError;
                 }
             } else {
-                throw error;
+                console.error(`  ❌ Local inference failed (Cloud fallback disabled): ${errMsg}`);
+                return `⚠️ Local inference failed, and cloud fallback is disabled.\n\n*Error details:* \`${errMsg}\``;
             }
         }
 
@@ -122,7 +132,7 @@ export async function runAgentLoop(userMessage: string): Promise<string> {
             // Skip non-function tool calls
             if (toolCall.type !== "function") continue;
 
-            const fnCall = toolCall as ChatCompletionMessageFunctionToolCall;
+            const fnCall = toolCall as any;
             const fnName = fnCall.function.name;
             let args: Record<string, unknown> = {};
 

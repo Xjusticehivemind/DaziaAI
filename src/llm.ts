@@ -127,6 +127,11 @@ export interface ChatResponse {
 
 /** Chat via OpenRouter (Claude) — for complex tasks */
 export async function chat(options: ChatOptions): Promise<ChatResponse> {
+    // If the model name starts with ollama/, route it to localClient
+    if (config.model.startsWith("ollama/")) {
+        return chatLocal(options);
+    }
+
     let systemContent = SYSTEM_PROMPT;
 
     if (options.memoryContext) {
@@ -154,10 +159,59 @@ export async function chat(options: ChatOptions): Promise<ChatResponse> {
     };
 }
 
-/** Chat via Ollama (local) — for simple tasks, free */
+/** Chat via OpenRouter cloud directly — bypasses the ollama/ prefix routing check in chat() */
+export async function cloudChat(options: ChatOptions): Promise<ChatResponse> {
+    let systemContent = SYSTEM_PROMPT;
+
+    if (options.memoryContext) {
+        systemContent += `\n\n--- Recent Memories ---\n${options.memoryContext}`;
+    }
+
+    // When the primary model is local, fall back to the configured fallback model for cloud emergencies
+    const cloudModel = config.model.startsWith("ollama/")
+        ? config.fallbackModel
+        : config.model;
+
+    const response = await cloudClient.chat.completions.create({
+        model: cloudModel,
+        max_tokens: 4096,
+        messages: [
+            { role: "system", content: systemContent },
+            ...options.messages,
+        ],
+        tools: options.tools && options.tools.length > 0 ? options.tools : undefined,
+    });
+
+    const choice = response.choices[0];
+    if (!choice) {
+        throw new Error("No response from cloud LLM");
+    }
+
+    return {
+        message: choice.message,
+        finishReason: choice.finish_reason,
+    };
+}
+
+/** Chat via Ollama (local) or Basic Model (OpenRouter) — for simple tasks, free */
 export async function chatLocal(options: ChatOptions): Promise<ChatResponse> {
+    if (config.basicModel) {
+        let systemContent = SYSTEM_PROMPT;
+        if (options.memoryContext) {
+            systemContent += `\n\n--- Recent Memories ---\n${options.memoryContext}`;
+        }
+        const response = await cloudClient.chat.completions.create({
+            model: config.basicModel,
+            max_tokens: 4096,
+            messages: [{ role: "system", content: systemContent }, ...options.messages],
+        });
+        const choice = response.choices[0];
+        if (!choice) throw new Error("No response from basic LLM");
+        return { message: choice.message, finishReason: choice.finish_reason };
+    }
+
     if (!localClient || !config.ollamaModel) {
-        throw new Error("Ollama not configured");
+        throw new Error("Ollama not configured and basicModel not set");
     }
 
     let systemContent = SYSTEM_PROMPT;
@@ -166,9 +220,9 @@ export async function chatLocal(options: ChatOptions): Promise<ChatResponse> {
         systemContent += `\n\n--- Recent Memories ---\n${options.memoryContext}`;
     }
 
-    // 120-second timeout — if Ollama is too slow (CPU-only), let the agent fall back to cloud
+    // 480-second timeout for CPU-only inference (8 minutes, model runs on RAM)
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 120_000);
+    const timeout = setTimeout(() => controller.abort(), 480_000);
 
     try {
         const response = await localClient.chat.completions.create(
@@ -179,7 +233,10 @@ export async function chatLocal(options: ChatOptions): Promise<ChatResponse> {
                     ...options.messages,
                 ],
                 tools: options.tools && options.tools.length > 0 ? options.tools : undefined,
-            },
+                options: {
+                    num_ctx: 16384, // Use 16k context window for reasoning models
+                },
+            } as any,
             { signal: controller.signal },
         );
 
@@ -197,7 +254,7 @@ export async function chatLocal(options: ChatOptions): Promise<ChatResponse> {
     }
 }
 
-/** Check if Ollama is configured and available */
+/** Check if Ollama or Basic model is configured and available */
 export function isOllamaAvailable(): boolean {
-    return localClient !== null && config.ollamaModel !== null;
+    return (config.basicModel !== null) || (localClient !== null && config.ollamaModel !== null);
 }

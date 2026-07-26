@@ -14,3 +14,6 @@ import "./write-file.js";
 import "./list-directory.js";
 import "./deploy-n8n-workflow.js";
 import "./read-pdf.js";
+import "./web-reader.js";
+import "./web-search.js";
+

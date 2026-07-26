@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  daziaai:
+    build: .
+    container_name: daziaai-bot
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ALLOWED_USER_IDS=${ALLOWED_USER_IDS}
+      - MODEL=${MODEL:-anthropic/claude-haiku-4.5}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-}
+      # ── n8n API ───────────────────────────────────────────────────────────
+      - N8N_API_URL=${N8N_API_URL}
+      - N8N_API_KEY=${N8N_API_KEY}
+      - N8N_WORKFLOWS_PATH=${N8N_WORKFLOWS_PATH}
+      - N8N_WORKFLOW_STANDARDS_PATH=${N8N_WORKFLOW_STANDARDS_PATH}
+      # ── MCP Servers (n8n-mcp + context7) ─────────────────────────────────
+      - MCP_SERVERS=[{"name":"context7","command":"npx","args":["-y","@upstash/context7-mcp"]},{"name":"n8n-mcp","command":"docker","args":["run","-i","--rm","-e","MCP_MODE=stdio","-e","LOG_LEVEL=error","-e","DISABLE_CONSOLE_OUTPUT=true","-e","N8N_API_URL=https://n8n.daziaai.com/api/v1","-e","N8N_API_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiYjQ5NzhiNC0wNzc5LTQ1NjYtOTkwZC1lOTJiMjY0ZDlkYjMiLCJpc3MiOiJuOG4iLCJhdWQiOiJwdWJsaWMtYXBpIiwianRpIjoiOTk2NWQ2YmEtYTJiNS00ZDExLWE2MWQtYTBiYWVmOWIxZTQ2IiwiaWF0IjoxNzc1NDUwNDIzfQ.CzrymzFjwpCE9YFgabQOG4gyBmja3w890QYV0-sfx0k","ghcr.io/czlonkowski/n8n-mcp:latest"]}]
+      # ── Heartbeat ─────────────────────────────────────────────────────────
+      - HEARTBEAT_ENABLED=${HEARTBEAT_ENABLED:-true}
+      - HEARTBEAT_MORNING_CRON=${HEARTBEAT_MORNING_CRON:-0 8 * * *}
+      - OBSIDIAN_VAULT_PATH=/home/skynetmtrix/Obsidian Vault
+    volumes:
+      - dazia_data:/app/data
+      - /home/skynetmtrix/Documents:/home/skynetmtrix/Documents:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - "/home/skynetmtrix/Obsidian Vault:/home/skynetmtrix/Obsidian Vault"
+    networks:
+      - dazia-net
+
+  searxng:
+    image: searxng/searxng:latest
+    container_name: dazia-searxng
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8080"
+    # volumes:
+    #   - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    networks:
+      - dazia-net
+
+  crawl4ai:
+    image: unclecode/crawl4ai:latest
+    container_name: dazia-crawl4ai
+    restart: unless-stopped
+    shm_size: "2g"
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    networks:
+      - dazia-net
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_CONTEXT_LENGTH=16384
+    volumes:
+      - /usr/share/ollama/.ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks:
+      - dazia-net
+
+networks:
+  dazia-net:
+    driver: bridge
+
+volumes:
+  dazia_data:

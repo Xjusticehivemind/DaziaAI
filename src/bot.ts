@@ -21,9 +21,10 @@ export function createBot(): Bot {
     // ─── Security: User ID whitelist ──────────────────────
     bot.use(async (ctx, next) => {
         const userId = ctx.from?.id;
+        console.log(`📩 [Incoming Update] User ID: ${userId}, Username: ${ctx.from?.username ?? "none"}, Text: ${ctx.message?.text ?? "none"}`);
 
         if (!userId || !config.allowedUserIds.includes(userId)) {
-            // Silently ignore unauthorized users — no response, no log (security)
+            console.log(`🚫 [Security] Silently ignoring unauthorized user ID: ${userId}`);
             return;
         }
 

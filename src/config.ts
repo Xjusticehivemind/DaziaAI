@@ -8,8 +8,10 @@ interface Config {
     openRouterApiKey: string;
     /** Allowed Telegram user IDs (whitelist) */
     allowedUserIds: number[];
-    /** Model identifier (OpenRouter format) */
+    /** Model identifier for complex tasks (OpenRouter format) */
     model: string;
+    /** Basic Model identifier for simple tasks (OpenRouter format) */
+    basicModel: string | null;
     /** Max agentic loop iterations (safety limit) */
     maxIterations: number;
     /** OpenAI API key for Whisper transcription (optional) */
@@ -38,6 +40,10 @@ interface Config {
     n8nWorkflowStandardsPath: string | null;
     /** Path to example n8n workflows */
     n8nWorkflowsPath: string | null;
+    /** Disable cloud models fallback entirely */
+    disableCloud: boolean;
+    /** Fallback model identifier for cloud emergencies */
+    fallbackModel: string;
 }
 
 function requireEnv(key: string): string {
@@ -77,6 +83,7 @@ export const config: Config = {
     openRouterApiKey: requireEnv("OPENROUTER_API_KEY"),
     allowedUserIds,
     model: process.env["MODEL"] ?? "anthropic/claude-sonnet-4",
+    basicModel: optionalEnv("BASIC_MODEL"),
     maxIterations: 25,
     openaiApiKey: optionalEnv("OPENAI_API_KEY"),
     elevenlabsApiKey: optionalEnv("ELEVENLABS_API_KEY"),
@@ -91,6 +98,8 @@ export const config: Config = {
     heartbeatCheckinCron: optionalEnv("HEARTBEAT_CHECKIN_CRON"),
     n8nWorkflowStandardsPath: optionalEnv("N8N_WORKFLOW_STANDARDS_PATH"),
     n8nWorkflowsPath: optionalEnv("N8N_WORKFLOWS_PATH"),
+    disableCloud: (process.env["DISABLE_CLOUD"] ?? "false") === "true",
+    fallbackModel: process.env["FALLBACK_MODEL"] ?? "meta-llama/llama-3.1-8b-instruct",
 };
 
 function parseMCPServers(raw: string | null): MCPServerConfig[] {
