@@ -1,3 +1,4 @@
+export * from "./get-current-time.js";
 /** Registry of all available tools, keyed by tool name */
 const registry = new Map();
 export function registerTool(tool) {
@@ -14,4 +15,3 @@ export function getTool(name) {
 export function getToolDefinitions() {
     return Array.from(registry.values()).map((t) => t.definition);
 }
-//# sourceMappingURL=index.js.map

@@ -22,10 +22,10 @@ registerTool({
     execute: async (input) => {
         const targetUrl = input.url as string;
         try {
-            // Crawl4AI typical API endpoint (check n8n-claw implementation details)
-            // n8n-claw uses a direct Docker call or HTTP request.
-            // Let's assume a standard crawl endpoint.
-            const crawlUrl = `http://crawl4ai:3100/crawl?url=${encodeURIComponent(targetUrl)}`;
+            // Crawl4AI runs on localhost:3100 (port-mapped from the container)
+            // The bot container uses network_mode: host, so Docker-internal service
+            // names (e.g. "crawl4ai:3100") don't resolve — use localhost instead.
+            const crawlUrl = `http://localhost:3100/crawl?url=${encodeURIComponent(targetUrl)}`;
             const response = await fetch(crawlUrl);
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             

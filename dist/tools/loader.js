@@ -14,4 +14,5 @@ import "./write-file.js";
 import "./list-directory.js";
 import "./deploy-n8n-workflow.js";
 import "./read-pdf.js";
-//# sourceMappingURL=loader.js.map
+import "./web-reader.js";
+import "./web-search.js";

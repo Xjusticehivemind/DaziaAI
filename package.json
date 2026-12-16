@@ -1,11 +1,15 @@
 {
   "name": "dazia_ai",
   "version": "1.0.0",
+  "main": "dist/core/index.js",
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js",
-    "dev": "tsx src/index.ts"
+    "start": "node dist/core/index.js",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "auth-google": "node dist/scripts/auth-google.js"
   },
   "dependencies": {
     "@grammyjs/files": "^1.1.0",
@@ -13,6 +17,7 @@
     "better-sqlite3": "^11.3.0",
     "dotenv": "^16.4.5",
     "elevenlabs": "^1.59.0",
+    "googleapis": "^173.0.0",
     "grammy": "^1.21.1",
     "node-cron": "^3.0.3",
     "openai": "^4.61.0",
@@ -22,7 +27,9 @@
     "@types/better-sqlite3": "^7.6.11",
     "@types/node": "^20.16.5",
     "@types/node-cron": "^3.0.11",
+    "@types/pdf-parse": "^1.1.5",
     "tsx": "^4.22.4",
-    "typescript": "^5.5.4"
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.0"
   }
 }

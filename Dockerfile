@@ -31,5 +31,5 @@ COPY . .
 # Build the TypeScript project
 RUN npm run build
 
-# Default command
-CMD ["node", "dist/index.js"]
+# Default command (stdbuf -oL for unbuffered stdout in Docker logs)
+CMD ["stdbuf", "-oL", "node", "dist/core/index.js"]

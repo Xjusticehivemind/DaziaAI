@@ -51,4 +51,3 @@ registerTool({
         }
     },
 });
-//# sourceMappingURL=list-directory.js.map

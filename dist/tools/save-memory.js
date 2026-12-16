@@ -1,5 +1,5 @@
 import { registerTool } from "./index.js";
-import { saveMemory } from "../memory.js";
+import { saveMemory } from "../core/memory.js";
 registerTool({
     definition: {
         type: "function",
@@ -35,4 +35,3 @@ registerTool({
         });
     },
 });
-//# sourceMappingURL=save-memory.js.map

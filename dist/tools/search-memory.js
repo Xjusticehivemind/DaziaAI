@@ -1,5 +1,5 @@
 import { registerTool } from "./index.js";
-import { searchMemories } from "../memory.js";
+import { searchMemories } from "../core/memory.js";
 registerTool({
     definition: {
         type: "function",
@@ -40,4 +40,3 @@ registerTool({
         });
     },
 });
-//# sourceMappingURL=search-memory.js.map

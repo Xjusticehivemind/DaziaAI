@@ -1,5 +1,5 @@
 import { registerTool } from "./index.js";
-import { config } from "../config.js";
+import { config } from "../core/config.js";
 registerTool({
     definition: {
         type: "function",
@@ -117,4 +117,3 @@ registerTool({
         }
     },
 });
-//# sourceMappingURL=deploy-n8n-workflow.js.map

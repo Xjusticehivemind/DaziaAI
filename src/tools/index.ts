@@ -1,4 +1,5 @@
 import type { ChatCompletionTool } from "openai/resources/chat/completions/completions.js";
+export * from "./get-current-time.js";
 
 /** A tool that the agent can invoke. */
 export interface ToolDefinition {

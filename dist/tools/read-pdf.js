@@ -56,4 +56,3 @@ registerTool({
         }
     },
 });
-//# sourceMappingURL=read-pdf.js.map

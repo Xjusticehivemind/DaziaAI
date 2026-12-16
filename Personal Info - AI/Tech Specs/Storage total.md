@@ -1,4 +1,0 @@
-- pop os - 50 gb
-- arc raiders - 60 gb
-- street fighter - 100 gb
-- deadlock - 35 gb

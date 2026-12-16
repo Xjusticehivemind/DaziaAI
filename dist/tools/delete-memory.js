@@ -1,5 +1,5 @@
 import { registerTool } from "./index.js";
-import { deleteMemory } from "../memory.js";
+import { deleteMemory } from "../core/memory.js";
 registerTool({
     definition: {
         type: "function",
@@ -29,4 +29,3 @@ registerTool({
         }
     },
 });
-//# sourceMappingURL=delete-memory.js.map

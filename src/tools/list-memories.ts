@@ -1,5 +1,5 @@
 import { registerTool } from "./index.js";
-import { listMemories } from "../memory.js";
+import { listMemories } from "../core/memory.js";
 
 registerTool({
     definition: {

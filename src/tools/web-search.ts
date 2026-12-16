@@ -22,15 +22,19 @@ registerTool({
     execute: async (input) => {
         const query = input.query as string;
         try {
-            // Use the service name defined in docker-compose.yml
-            const url = `http://searxng:8080/search?q=${encodeURIComponent(query)}&format=json`;
+            // SearXNG is port-mapped to localhost:8888 in docker-compose.yml.
+            // The bot container uses network_mode: host, so Docker-internal service
+            // names (e.g. "dazia-searxng:8080") don't resolve — use localhost instead.
+            const url = `http://localhost:8888/search?q=${encodeURIComponent(query)}&format=json`;
+            
             const response = await fetch(url);
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             
             const data = await response.json() as any;
-            const results = (data.results || []).slice(0, 5).map((r: any) => 
-                `Title: ${r.title}\nURL: ${r.url}\nSnippet: ${r.content || ""}`
-            ).join("\n\n");
+
+            const results = (data.results || []).slice(0, 3).map((r: any) => 
+                `- ${r.title}: ${r.content ? r.content.slice(0, 150) : ""}`
+            ).join("\n");
             
             return results || "No results found.";
         } catch (error) {

@@ -1,1 +1,0 @@
-https://linkedin.com/in/seph-moody-751a7a17a

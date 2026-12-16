@@ -45,4 +45,3 @@ registerTool({
         }
     },
 });
-//# sourceMappingURL=read-file.js.map

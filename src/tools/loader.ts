@@ -16,4 +16,16 @@ import "./deploy-n8n-workflow.js";
 import "./read-pdf.js";
 import "./web-reader.js";
 import "./web-search.js";
+import "./run-ssh.js";
+import "./check-services.js";
+import "./update-service.js";
+import "./analyze-journal.js";
+import "./reflect-improvements.js";
+import "./fetch-news.js";
+import "./analyze-image.js";
+import "./generate-image.js";
+import "./list-calendar-events.js";
+import "./create-calendar-event.js";
+import "./check-git-status.js";
+import "./git-pull.js";
 

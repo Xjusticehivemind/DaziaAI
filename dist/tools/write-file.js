@@ -42,4 +42,3 @@ registerTool({
         }
     },
 });
-//# sourceMappingURL=write-file.js.map
