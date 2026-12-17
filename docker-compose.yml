@@ -90,5 +90,5 @@ services:
 
 networks:
   dazia-net:
-    driver: bridge — using bind mount ./data:/app/data instead
+    driver: bridge
   #n8n_data:
